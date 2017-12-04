@@ -28,4 +28,4 @@ packages.
 
 ## How to make a mod for shady-loader:
 
-Make a Data or Zip (depending your needs) Package with only your modified files.
+Make a Data or Zip Package, depending your needs, with only your modified files.

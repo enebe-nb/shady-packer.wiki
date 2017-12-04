@@ -4,9 +4,9 @@ Shady Viewer is a gui tool to handle package extraction/creation/viewing.
 
 To load packages just select the options `File > Append Package` or
 `File > Append Folder`, differences between package files are handled smoothly,
-you can have more than one package loaded.
+you can have more than one package loaded at same time.
 
-After load a package the window will show a list of file contained in that
+After load a package the window will show a list of files contained in that
 package, you can filter theses files using the search box on top of the window.
 If you double click a resource file it will open an editor window for that
 resource.

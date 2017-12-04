@@ -2,7 +2,7 @@ Data table resource.
 
 ## Information
 
-The files `.cv1` and `.cvs` are equals except for encryptation in the first, but
+The files `.cv1` and `.csv` are equals except for encryptation in the first, but
 zip packages uses `.cv1` extension and don't encrypt it, shady viewer will
 handle this smoothly.
 
