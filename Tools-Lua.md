@@ -139,6 +139,41 @@ Resource resource.Image (int width, int height, int bitsPerPixel);
 
 -- Creates a Sfx soku resource
 Resource resource.Sfx();
+
+resource.Text {
+    string data
+}
+
+resource.Label {
+    string name
+    int offset
+    int size
+}
+
+resource.Palette {
+    string data
+    int getColor(int index) -- rgba
+    void setColor(int index, int value) --rgba
+    static int packColor(int value) -- rgba to soku color
+    static int unpackColor(int value) -- soku to rgba color
+}
+
+resource.Image {
+    string raw
+    int width
+    int height
+    int paddedwidth
+    int bitsperpixel
+}
+
+resource.Sfx {
+    string data
+    int channels
+    int samplerate
+    int byterate
+    int blockalign
+    int bitspersample
+}
 ```
 
 ### ImGui
