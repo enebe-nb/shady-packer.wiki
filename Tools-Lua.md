@@ -85,6 +85,9 @@ enum soku.Stage= {RepairedHakureiShrine, ForestOfMagic, CreekOfGenbu,
     SDMFoyer, HakugyokurouSnowyGarden, BambooForestOfTheLost, ShoreOfMistyLake,
     MoriyaShrine, MouthOfGeyser, CatwalkInGeyser, FusionReactorCore}
 
+-- Try to load a SokuEngine Module, if successful returns true
+bool soku.Module(string name);
+
 -- Register to receive Soku Events
 EventID soku.SubscribeEvent(soku.Event eventType, function callback);
 
@@ -121,4 +124,23 @@ EventID soku.SubscribeInput(function<void()> callback);
 ```lua
 -- Creates a resource from a file in script space
 Resource resource.createfromfile(string filename);
+
+-- Creates a Text soku resource
+Resource resource.Text();
+
+-- Creates a Label soku resource
+Resource resource.Label();
+
+-- Creates a Palette soku resource
+Resource resource.Palette();
+
+-- Creates a Image soku resource
+Resource resource.Image (int width, int height, int bitsPerPixel);
+
+-- Creates a Sfx soku resource
+Resource resource.Sfx();
 ```
+
+### ImGui
+
+ImGui is Available but not complete, use in your own discretion
