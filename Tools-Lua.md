@@ -60,6 +60,10 @@ void memory.readfloat(int address, number value);
 enum soku.Event = {Render, WindowProc, Keyboard, BattleEvent, GameEvent,
     StageSelect, FileLoader, Input}
 
+enum soku.Character = {Reimu, Marisa, Sakuya, Alice, Patchouli, Youmu,
+    Remilia, Yuyuko, Yukari, Suika, Reisen, Aya, Komachi, Iku, Tenshi,
+    Sanae, Cirno, Meiling, Utsuho, Suwako, Random, Namazu}
+
 enum soku.BattleEvent = {GameStart, RoundPreStart, RoundStart, RoundEnd,
     GameEnd, EndScreen, ResultScreen}
 
@@ -72,21 +76,35 @@ enum soku.GameEvent = {ServerSetup, ServerRelease, ConnectToServer, TitleCreate,
 enum soku.Menu = {Custom, VsNetwork, Replay, MusicRoom, Result, Profile,
     Profile2, Config, Practice, Pause, None, Unknown}
 
-enum soku.Mode= {Story, Arcade, VsCom, VsPlayer, VsClient, VsServer, VsWatch,
+enum soku.Mode = {Story, Arcade, VsCom, VsPlayer, VsClient, VsServer, VsWatch,
     Practice, Replay, None}
 
-enum soku.Scene= {Logo, Opening, Title, Select, Battle, SelectSV, SelectCL,
+enum soku.Scene = {Logo, Opening, Title, Select, Battle, SelectSV, SelectCL,
     LoadingSV, LoadingCL, LoadingWatch, BattleSV, BattleCL, BattleWatch,
     SelectScenario, Ending, Submenu}
 
-enum soku.Stage= {RepairedHakureiShrine, ForestOfMagic, CreekOfGenbu,
+enum soku.Stage = {RepairedHakureiShrine, ForestOfMagic, CreekOfGenbu,
     YoukaiMountain, MysteriousSeaOfClouds, BhavaAgra, HakureiShrine,
     KirisameMagicShop, SDMClockTower, ForestOfDolls, SDMLibrary, Netherworld,
     SDMFoyer, HakugyokurouSnowyGarden, BambooForestOfTheLost, ShoreOfMistyLake,
     MoriyaShrine, MouthOfGeyser, CatwalkInGeyser, FusionReactorCore}
 
+class Player {
+    enum Character;
+    -- Play a SFX from the player's character.
+    void PlaySE(int id);
+}
+-- Access Player 1 and 2 info
+Player P1, P2;
+
 -- Try to load a SokuEngine Module, if successful returns true
 bool soku.Module(string name);
+
+-- Play a Global SFX
+void soku.PlaySE(int id);
+
+-- Reload a Global SFX (since it is loaded early by default)
+void soku.ReloadSE(int id);
 
 -- Register to receive Soku Events
 EventID soku.SubscribeEvent(soku.Event eventType, function callback);
