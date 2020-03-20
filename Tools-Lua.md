@@ -143,6 +143,9 @@ EventID soku.SubscribeInput(function<void()> callback);
 -- Creates a resource from a file in script space
 Resource resource.createfromfile(string filename);
 
+-- Saves a resource into filesystem
+Resource resource.export(string filename, bool encryptedFormat);
+
 -- Creates a Text soku resource
 Resource resource.Text();
 
