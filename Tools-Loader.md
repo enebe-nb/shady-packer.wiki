@@ -23,5 +23,5 @@ your packages to the list it must be approved.
 - Copy the folder `shady-loader` into `Modules` folder of the SWRSToys.
 - Add the line `shady-loader=Modules/shady-loader/shady-loader.dll` to your
 `SWRSToys.ini` file.
-- Use the `Modules/shady-loader/shady-manage.exe` to download and enable
-packages.
+- Use the `shady-manage` executable in `Modules/shady-loader` folder to download
+and enable packages.
