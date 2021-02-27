@@ -4,28 +4,24 @@ loads extra custom packages (mods) into the game.
 
 ## How it works
 
-After the th123c.dat is loaded, it immediately loads all files in `DataPackages`
-parameter of ini file (splitted by commas). Then it gets all zip files in
-`ZipPackages` of ini file and creates a new th123e.dat with their merged
-contents.
+It loads custom resource files instead of the originals, these resources must
+be stored in a package in the same folder as the loader. This package can be
+a .zip archive or a folder, to make the loader use the package it must be
+enabled in `shady-loader.ini` or by using SokuEngine's menu or `shady-manage`.
 
-**Note: Remember to backup your th123e.dat**
+The resource files must be named using
+- Underline: files on the root the package with full path to the resource.
+Example: `data_character_reimu_attackA000.png`
+- Slash: a folder structure with the files inside these folders.
+Example: `data/character/reimu/attackA000.png`
 
-**Note: Zip packages are always loaded after the data packages and only works
-with th123e.exe**
+You can download packages by using SokuEngine's menu or `shady-manage`. To add
+your packages to the list it must be approved.
 
-You can get a list of mods from:
-(https://mega.nz/#F!wV5FELwT!3nPWM5yk3oaPdM7XzgeXeg) Data Packages will have
-`.dat` extension and Zip Packages will have `.zip` extension.
-
-## Installing:
+## Installing the Loader:
 
 - Copy the folder `shady-loader` into `Modules` folder of the SWRSToys.
 - Add the line `shady-loader=Modules/shady-loader/shady-loader.dll` to your
 `SWRSToys.ini` file.
-- Edit the `Modules/shady-loader/shady-loader.ini` file to point to your custom
+- Use the `Modules/shady-loader/shady-manage.exe` to download and enable
 packages.
-
-## How to make a mod for shady-loader:
-
-Make a Data or Zip Package, depending your needs, with only your modified files.
