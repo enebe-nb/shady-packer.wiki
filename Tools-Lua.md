@@ -4,199 +4,175 @@ allows to run Lua scripts to modify the game
 
 ## C++ API
 
-Include the `shady-lua.hpp` header to dynamically use the interface.
+Include the `script.hpp` header to dynamically use the interface.
 
 ```cpp
-/*** Checks if Lua module can be used */
-bool ShadyLua::isAvailable();
-
-/*** Load lua scripts from filesystem and return it */
-void* ShadyLua::LoadFromFilesystem(const char* filename);
-
-/*** Load lua scripts from Soku Added Files and return it */
-void* ShadyLua::LoadFromZip(const char* zipFile, const char* filename);
-
-/*** Frees a loaded lua script */
-void ShadyLua::FreeScript(void* script);
-
-/*** Checks if a file exists in a zip archive */
-bool ShadyLua::ZipExists(const char* zipFile, const char* filename);
+  // Creates a script (encapsulates a lua_State), using a path as root for the running scripts
+  auto script = new ShadyLua::LuaScriptFS(rootFolderName);
+  // Load a lua file from a path relative to the root
+  if (script->load(filename) == LUA_OK) {
+    // Execute the lua file
+    script->run();
+  }
 ```
 
 ## Lua API
 
-The lua code includes all default libraries, with the following overrides:
-`loadfile` - In Filesystem mode the path is relative to starting file. In Zip mode the path is the internal zip filename
-`dofile` - Same as above
-`readfile` - Same as above, return the file content as string
+The lua code includes all default libraries.
 
 Extra modules are described below:
 
 ### Memory
 
 ```lua
--- Read from memory into a string
-string memory.readbytes(int address, int size);
+memory -- namespace
+  -- Read from memory into a string
+  .readbytes(address, size) -- string(int, int)
+  -- Read a double from memory
+  .readdouble(address) -- number(int);
+  -- Read a float from memory
+  .readfloat(address) -- number(int)
+  -- Read an integer from memory
+  .readint(address) -- number(int);
+  -- Writes a string into memory
+  .writebytes(address, data) -- void(int, string)
+  -- Writes a double into memory
+  .writedouble(address, value) -- void(int, number)
+  -- Writes a float into memory
+  .writefloat(address, value) -- void(int, number)
+  -- Writes an integer into memory
+  .writeint(address, value) -- void(int, int)
+```
 
--- Read a double from memory
-number memory.readdouble(int address);
+### Loader
 
--- Read a float from memory
-number memory.readfloat(int address);
+```lua
+loader -- namespace
+  .addData(name, data) -- bool(string, string)
+  .addResource(name, resource) -- bool(string, resource.*)
+  .addAlias(aliasName, targetName) -- bool(string, string)
+  .addFile(name, path) -- bool(string, string)
+  .addPackage(path) -- int(string)
+  .removeFile(name) -- bool(string)
+  .removePackage(id) -- bool(int)
+```
 
--- Writes a string into memory
-void memory.writebytes(int address, string value);
+### Resource
 
--- Writes a double into memory
-void memory.readdouble(int address, number value);
+This is still incomplete. (TODO)
 
--- Writes a float into memory
-void memory.readfloat(int address, number value);
+```lua
+resource -- namespace
+  .Type -- enum{Unknown, Text, Table, Label, Image, Palette, Sfx, Bgm, Schema, Texture}
+  .Format -- enum{...}
+  .createfromfile(path, format) -- resource.*(string, resource.format)
+  .export(resource, path, format) -- void(resource.*, path, format)
+  .Text() -- class
+    .data -- string
+  .Palette() -- class
+    .data -- string
+  .Image -- class
+    .raw -- string
+  .Sfx -- class
+    .data -- string
 ```
 
 ### Soku
 
 ```lua
-enum soku.Event = {Render, WindowProc, Keyboard, BattleEvent, GameEvent,
-    StageSelect, FileLoader, Input}
-
-enum soku.Character = {Reimu, Marisa, Sakuya, Alice, Patchouli, Youmu,
-    Remilia, Yuyuko, Yukari, Suika, Reisen, Aya, Komachi, Iku, Tenshi,
-    Sanae, Cirno, Meiling, Utsuho, Suwako, Random, Namazu}
-
-enum soku.BattleEvent = {GameStart, RoundPreStart, RoundStart, RoundEnd,
-    GameEnd, EndScreen, ResultScreen}
-
-enum soku.GameEvent = {ServerSetup, ServerRelease, ConnectToServer, TitleCreate,
-    TitleProcess, BattleManagerCreate, BattleManagerClear, SubmenuProcess,
-    SubmenuRelease, StoryCreate, ArcadeCreate, VsComCreate, VsPlayerCreate,
-    VsClientCreate, VsServerCreate, WatchCreate, PracticeCreate, ReplayCreate,
-    ResultCreate, Unknown}
-
-enum soku.Menu = {Custom, VsNetwork, Replay, MusicRoom, Result, Profile,
-    Profile2, Config, Practice, Pause, None, Unknown}
-
-enum soku.Mode = {Story, Arcade, VsCom, VsPlayer, VsClient, VsServer, VsWatch,
-    Practice, Replay, None}
-
-enum soku.Scene = {Logo, Opening, Title, Select, Battle, SelectSV, SelectCL,
-    LoadingSV, LoadingCL, LoadingWatch, BattleSV, BattleCL, BattleWatch,
-    SelectScenario, Ending, Submenu}
-
-enum soku.Stage = {RepairedHakureiShrine, ForestOfMagic, CreekOfGenbu,
-    YoukaiMountain, MysteriousSeaOfClouds, BhavaAgra, HakureiShrine,
-    KirisameMagicShop, SDMClockTower, ForestOfDolls, SDMLibrary, Netherworld,
-    SDMFoyer, HakugyokurouSnowyGarden, BambooForestOfTheLost, ShoreOfMistyLake,
-    MoriyaShrine, MouthOfGeyser, CatwalkInGeyser, FusionReactorCore}
-
-class Player {
-    enum Character;
-    -- Play a SFX from the player's character.
-    void PlaySE(int id);
-}
--- Access Player 1 and 2 info
-Player P1, P2;
-
--- Try to load a SokuEngine Module, if successful returns true
-bool soku.Module(string name);
-
--- Play a Global SFX
-void soku.PlaySE(int id);
-
--- Reload a Global SFX (since it is loaded early by default)
-void soku.ReloadSE(int id);
-
--- Register to receive Soku Events
-EventID soku.SubscribeEvent(soku.Event eventType, function callback);
-
--- Unregister an event
-void soku.UnsubscribeEvent(EventID id);
-
--- Short-hand `soku.SubscribeEvent(soku.Event.Render, callback)`
-EventID soku.SubscribeRender(function<void(soku.Scene, soku.Mode, soku.Menu)> callback);
-
--- Short-hand `soku.SubscribeEvent(soku.Event.WindowProc, callback)`
-EventID soku.SubscribeWindowProc(function<void(int, int, int)> callback);
-
--- Short-hand `soku.SubscribeEvent(soku.Event.Keyboard, callback)`
-EventID soku.SubscribeKeyboard(function<void(Key, int)> callback);
-
--- Short-hand `soku.SubscribeEvent(soku.Event.BattleEvent, callback)`
-EventID soku.SubscribeBattleEvent(function<void(soku.BattleEvent)> callback);
-
--- Short-hand `soku.SubscribeEvent(soku.Event.GameEvent, callback)`
-EventID soku.SubscribeGameEvent(function<void(soku.GameEvent)> callback);
-
--- Short-hand `soku.SubscribeEvent(soku.Event.StageSelect, callback)`
-EventID soku.SubscribeStageSelect(function<soku.Stage(soku.Stage)> callback);
-
--- Short-hand `soku.SubscribeEvent(soku.Event.FileLoader, callback)`
-EventID soku.SubscribeFileLoader(function<string|Resource(string)> callback);
-
--- Short-hand `soku.SubscribeEvent(soku.Event.Input, callback)`
-EventID soku.SubscribeInput(function<void()> callback);
+soku -- namespace
+  .BattleEvent -- enum{GameStart, RoundPreStart, RoundStart, RoundEnd, GameEnd, EndScreen, ResultScreen}
+  .Character -- enum{Reimu, Marisa, Sakuya, Alice, Patchouli, Youmu,
+      -- Remilia, Yuyuko, Yukari, Suika, Reisen, Aya, Komachi, Iku, Tenshi,
+      -- Sanae, Cirno, Meiling, Utsuho, Suwako, Random, Namazu}
+  .Scene -- enum{Logo, Opening, Title, Select, Battle, SelectSV, SelectCL,
+      -- LoadingSV, LoadingCL, LoadingWatch, BattleSV, BattleCL, BattleWatch,
+      -- SelectScenario, Ending, Submenu}
+  .Stage -- enum{RepairedHakureiShrine, ForestOfMagic, CreekOfGenbu,
+      -- YoukaiMountain, MysteriousSeaOfClouds, BhavaAgra, HakureiShrine,
+      -- KirisameMagicShop, SDMClockTower, ForestOfDolls, SDMLibrary, Netherworld,
+      -- SDMFoyer, HakugyokurouSnowyGarden, BambooForestOfTheLost, ShoreOfMistyLake,
+      -- MoriyaShrine, MouthOfGeyser, CatwalkInGeyser, FusionReactorCore}
+  .PlayerInfo -- class
+    .character -- soku.Character
+    .isRight -- int
+    .palette -- int
+    .deck -- int
+  .isReady -- bool
+  .P1 -- soku.PlayerInfo
+  .P2 -- soku.PlayerInfo
+  .sceneId -- int
+  .SubscribePlayerInfo(callback) -- int(function)
+  .SubscribeSceneChange(callback) -- int(function)
+  .SubscribeReady(callback) -- int(function)
+  .UnsubscribeEvent(int) -- void(int)
 ```
 
-### Resource
+### Gui
 
 ```lua
--- Creates a resource from a file in script space
-Resource resource.createfromfile(string filename);
-
--- Saves a resource into filesystem
-Resource resource.export(string filename, bool encryptedFormat);
-
--- Creates a Text soku resource
-Resource resource.Text();
-
--- Creates a Label soku resource
-Resource resource.Label();
-
--- Creates a Palette soku resource
-Resource resource.Palette();
-
--- Creates a Image soku resource
-Resource resource.Image (int width, int height, int bitsPerPixel);
-
--- Creates a Sfx soku resource
-Resource resource.Sfx();
-
-resource.Text {
-    string data
-}
-
-resource.Label {
-    string name
-    int offset
-    int size
-}
-
-resource.Palette {
-    string data
-    int getColor(int index) -- rgba
-    void setColor(int index, int value) --rgba
-    static int packColor(int value) -- rgba to soku color
-    static int unpackColor(int value) -- soku to rgba color
-}
-
-resource.Image {
-    string raw
-    int width
-    int height
-    int paddedwidth
-    int bitsperpixel
-}
-
-resource.Sfx {
-    string data
-    int channels
-    int samplerate
-    int byterate
-    int blockalign
-    int bitspersample
-}
+gui -- namespace
+  .OpenMenu(onProcess) -- gui.Menu(function)
+  .IsOpenMenu() -- bool()
+  .Menu -- class
+    .Renderer -- gui.Renderer
+    .Input -- gui.KeyInput
+    .Data -- {}
+  .Scene -- class
+    .Renderer -- gui.Renderer
+    .Input -- gui.KeyInput
+    .Data -- {}
+  .Renderer -- class
+    .Schema -- gui.Design
+    .IsActive -- bool
+    .LoadEffectPattern(name, reserve) -- void(string, int)
+    .CreateSprite(name, x=0, y=0, w=-1, h=-1, ax=0, ay=0, layer=0) -- gui.Sprite(string, int, int, int, int, int, int, int)
+    .CreateText(text, font, w, h, layer=0) -- gui.Sprite(string, gui.Font, int, int, int)
+    .CreateEffect(id, x, y, dir=1, layer=0) -- gui.Effect(int, number, number, int, int)
+    .CreateCursorH(width, max=1, pos=0) -- gui.Cursor(int, int, int)
+    .CreateCursorV(width, max=1, pos=0) -- gui.Cursor(int, int, int)
+    .Destroy(object) -- gui.*
+  .Design -- class
+    .SetColor(color) -- void(int)
+    .LoadResource(name) -- void(string)
+    .Clear() -- void()
+  .KeyInput -- class
+    .HAxis -- int
+    .VAxis -- int
+    .A -- int
+    .B -- int
+    .C -- int
+    .D -- int
+    .Change -- int
+    .Spell -- int
+  .Sprite -- class
+    .IsEnabled -- bool
+    .Position -- Point
+    .Scale -- Point
+    .Rotation -- Point
+    .SetColor(color) -- void(int)
+  .Cursor -- class
+    .Active -- bool
+    .Index -- int
+    .SetPosition(index, x, y) -- void(int, int, int)
+    .SetRange(x, y, dx, dy) -- void(int, int, int)
+  .Effect -- class
+    .IsEnabled -- bool
+    .IsAlive -- bool
+    .Position -- Point
+    .Speed -- Point
+    .Gravity -- Point
+    .Center -- Point
+  .Font() -- class
+    .SetFontName(fontname) -- void(string)
+    .SetColor(c1, c2) -- void(int, int)
+    .Height -- int
+    .Weight -- int
+    .Italic -- int
+    .Shadow -- int
+    .Wrap -- int
+    .OffsetX -- int
+    .OffsetY -- int
+    .SpacingX -- int
+    .SpacingY -- int
 ```
-
-### ImGui
-
-ImGui is Available but not complete, use in your own discretion
