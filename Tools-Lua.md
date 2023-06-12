@@ -48,6 +48,7 @@ memory -- namespace
 
 ```lua
 loader -- namespace
+  .basePath -- string
   .addData(name, data) -- bool(string, string)
   .addResource(name, resource) -- bool(string, resource.*)
   .addAlias(aliasName, targetName) -- bool(string, string)
@@ -85,23 +86,26 @@ soku -- namespace
   .Character -- enum{Reimu, Marisa, Sakuya, Alice, Patchouli, Youmu,
       -- Remilia, Yuyuko, Yukari, Suika, Reisen, Aya, Komachi, Iku, Tenshi,
       -- Sanae, Cirno, Meiling, Utsuho, Suwako, Random, Namazu}
-  .Scene -- enum{Logo, Opening, Title, Select, Battle, SelectSV, SelectCL,
+  .Scene -- enum{Logo, Opening, Title, Select, Battle, Loading, SelectSV, SelectCL,
       -- LoadingSV, LoadingCL, LoadingWatch, BattleSV, BattleCL, BattleWatch,
-      -- SelectScenario, Ending, Submenu}
-  .Stage -- enum{RepairedHakureiShrine, ForestOfMagic, CreekOfGenbu,
-      -- YoukaiMountain, MysteriousSeaOfClouds, BhavaAgra, HakureiShrine,
+      -- SelectStage, Ending, Submenu}
+  .Stage -- enum{HakureiShrine, ForestOfMagic, CreekOfGenbu,
+      -- YoukaiMountain, MysteriousSeaOfClouds, BhavaAgra, Space, RepairedHakureiShrine,
       -- KirisameMagicShop, SDMClockTower, ForestOfDolls, SDMLibrary, Netherworld,
       -- SDMFoyer, HakugyokurouSnowyGarden, BambooForestOfTheLost, ShoreOfMistyLake,
-      -- MoriyaShrine, MouthOfGeyser, CatwalkInGeyser, FusionReactorCore}
+      -- MoriyaShrine, MouthOfGeyser, CatwalkInGeyser, FusionReactorCore,
+      -- SDMClockTowerBG, SDMClockTowerBlurry, SDMClockTowerSketch }
   .PlayerInfo -- class
     .character -- soku.Character
     .isRight -- int
     .palette -- int
     .deck -- int
   .isReady -- bool
-  .P1 -- soku.PlayerInfo
-  .P2 -- soku.PlayerInfo
+  .player1info -- soku.PlayerInfo
+  .player2info -- soku.PlayerInfo
   .sceneId -- int
+  .checkFKey(id) -- bool(int)
+  .playSE(id) -- void(int)
   .SubscribePlayerInfo(callback) -- int(function)
   .SubscribeSceneChange(callback) -- int(function)
   .SubscribeReady(callback) -- int(function)
@@ -113,66 +117,81 @@ soku -- namespace
 ```lua
 gui -- namespace
   .OpenMenu(onProcess) -- gui.Menu(function)
-  .IsOpenMenu() -- bool()
+  .isOpenMenu() -- bool()
   .Menu -- class
-    .Renderer -- gui.Renderer
-    .Input -- gui.KeyInput
-    .Data -- {}
+    .renderer -- gui.Renderer
+    .input -- gui.KeyInput
+    .data -- {}
   .Scene -- class
-    .Renderer -- gui.Renderer
-    .Input -- gui.KeyInput
-    .Data -- {}
+    .renderer -- gui.Renderer
+    .input -- gui.KeyInput
+    .data -- {}
   .Renderer -- class
-    .Schema -- gui.Design
-    .IsActive -- bool
-    .LoadEffectPattern(name, reserve) -- void(string, int)
-    .CreateSprite(name, x=0, y=0, w=-1, h=-1, ax=0, ay=0, layer=0) -- gui.Sprite(string, int, int, int, int, int, int, int)
-    .CreateText(text, font, w, h, layer=0) -- gui.Sprite(string, gui.Font, int, int, int)
-    .CreateEffect(id, x, y, dir=1, layer=0) -- gui.Effect(int, number, number, int, int)
-    .CreateCursorH(width, max=1, pos=0) -- gui.Cursor(int, int, int)
-    .CreateCursorV(width, max=1, pos=0) -- gui.Cursor(int, int, int)
-    .Destroy(object) -- gui.*
+    .design -- gui.Design
+    .effects -- gui.EffectManager
+    .isActive -- bool
+    .createSprite(name, x=0, y=0, w=-1, h=-1, ax=0, ay=0, layer=0) -- gui.Sprite(string, int, int, int, int, int, int, int)
+    .createText(text, font, w, h, layer=0) -- gui.Sprite(string, gui.Font, int, int, int)
+    .createEffect(id, x, y, dir=1, layer=0) -- gui.Effect(int, number, number, int, int)
+    .createCursorH(width, max=1, pos=0) -- gui.Cursor(int, int, int)
+    .createCursorV(width, max=1, pos=0) -- gui.Cursor(int, int, int)
+    .destroy(object) -- gui.*
   .Design -- class
-    .SetColor(color) -- void(int)
-    .LoadResource(name) -- void(string)
-    .Clear() -- void()
+    .setColor(color) -- void(int)
+    .loadResource(name) -- void(string)
+    .clear() -- void()
+    .getItemById(id) -- gui.DesignObject(int)
+    .getItem(index) -- gui.DesignObject(int)
+    .getItemCount() -- int()
+  .DesignObject -- class
+    .x -- int
+    .y -- int
+    .isActive -- bool
+    .setColor(color) -- void(int)
+    .getValueControl() -- {gauge, number}()
   .KeyInput -- class
-    .HAxis -- int
-    .VAxis -- int
-    .A -- int
-    .B -- int
-    .C -- int
-    .D -- int
-    .Change -- int
-    .Spell -- int
+    .axisH -- int
+    .axisV -- int
+    .a -- int
+    .b -- int
+    .c -- int
+    .d -- int
+    .change -- int
+    .spell -- int
   .Sprite -- class
-    .IsEnabled -- bool
-    .Position -- Point
-    .Scale -- Point
-    .Rotation -- Point
-    .SetColor(color) -- void(int)
+    .isEnabled -- bool
+    .position -- Point
+    .scale -- Point
+    .rotation -- Point
+    .setColor(color) -- void(int)
+    .setTexture(name, x=0, y=0, w=-1, h=-1, ax=0, ay=0, layer=0) -- void(string, int, int, int, int, int, int, int)
+    .setText(text, font, w, h, layer=0) -- void(string, gui.Font, int, int, int)
   .Cursor -- class
-    .Active -- bool
-    .Index -- int
-    .SetPosition(index, x, y) -- void(int, int, int)
-    .SetRange(x, y, dx, dy) -- void(int, int, int)
+    .isActive -- bool
+    .index -- int
+    .setPosition(index, x, y) -- void(int, int, int)
+    .setRange(x, y, dx, dy) -- void(int, int, int)
+  .EffectManager -- class
+    .loadResource(name, reserve) -- void(string, int)
+    .clear() -- void()
+    .clearEffects() -- void()
   .Effect -- class
-    .IsEnabled -- bool
-    .IsAlive -- bool
-    .Position -- Point
-    .Speed -- Point
-    .Gravity -- Point
-    .Center -- Point
+    .isEnabled -- bool
+    .isAlive -- bool
+    .position -- Point
+    .speed -- Point
+    .gravity -- Point
+    .center -- Point
   .Font() -- class
-    .SetFontName(fontname) -- void(string)
-    .SetColor(c1, c2) -- void(int, int)
-    .Height -- int
-    .Weight -- int
-    .Italic -- int
-    .Shadow -- int
-    .Wrap -- int
-    .OffsetX -- int
-    .OffsetY -- int
-    .SpacingX -- int
-    .SpacingY -- int
+    .setFontName(fontname) -- void(string)
+    .setColor(c1, c2) -- void(int, int)
+    .height -- int
+    .weight -- int
+    .italic -- int
+    .shadow -- int
+    .wrap -- int
+    .offsetX -- int
+    .offsetY -- int
+    .spacingX -- int
+    .spacingY -- int
 ```
