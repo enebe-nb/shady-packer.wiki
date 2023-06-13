@@ -65,16 +65,28 @@ This is still incomplete. (TODO)
 ```lua
 resource -- namespace
   .Type -- enum{Unknown, Text, Table, Label, Image, Palette, Sfx, Bgm, Schema, Texture}
-  .Format -- enum{...}
-  .createfromfile(path, format) -- resource.*(string, resource.format)
-  .export(resource, path, format) -- void(resource.*, path, format)
+  .createfromfile(path) -- resource.*(string)
+  .export(resource, path) -- void(resource.*, string)
   .Text() -- class
     .data -- string
-  .Palette() -- class
+  .Palette() -- class (Note: channel range is 0-31)
     .data -- string
-  .Image -- class
+    .getColor(index) -- bool,int,int,int(int)
+    .setColor(index, ?alpha, red=0, green=0, blue=0) -- void(int, ?bool, int, int, int)
+  .Image() -- class
+    .create(bpp, width, height) -- void(int, int, int)
+    .width -- int
+    .height -- int
+    .paddedWidth -- int
+    .bitsPerPixel -- int
+    .size -- int
     .raw -- string
-  .Sfx -- class
+  .Sfx() -- class
+    .channels -- int
+    .sampleRate -- int
+    .byteRate -- int
+    .blockAlign -- int
+    .bitsPerSample -- int
     .data -- string
 ```
 
