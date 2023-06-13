@@ -60,7 +60,7 @@ loader -- namespace
 
 ### Resource
 
-This is still incomplete. (TODO)
+**Note: some resources can only be created after the Ready event**
 
 ```lua
 resource -- namespace
