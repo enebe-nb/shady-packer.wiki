@@ -69,6 +69,9 @@ resource -- namespace
   .export(resource, path) -- void(resource.*, string)
   .Text() -- class
     .data -- string
+  .Label() -- class
+    .begin -- number
+    .end -- number
   .Palette() -- class (Note: channel range is 0-31)
     .data -- string
     .getColor(index) -- bool,int,int,int(int)
@@ -107,21 +110,96 @@ soku -- namespace
       -- SDMFoyer, HakugyokurouSnowyGarden, BambooForestOfTheLost, ShoreOfMistyLake,
       -- MoriyaShrine, MouthOfGeyser, CatwalkInGeyser, FusionReactorCore,
       -- SDMClockTowerBG, SDMClockTowerBlurry, SDMClockTowerSketch }
-  .PlayerInfo -- class
-    .character -- soku.Character
-    .isRight -- int
-    .palette -- int
-    .deck -- int
   .isReady -- bool
-  .player1info -- soku.PlayerInfo
-  .player2info -- soku.PlayerInfo
+  .P1 -- battle.PlayerInfo
+  .P2 -- battle.PlayerInfo
   .sceneId -- int
   .checkFKey(id) -- bool(int)
-  .playSE(id) -- void(int)
+  .playSFX(id) -- void(int)
   .SubscribePlayerInfo(callback) -- int(function)
   .SubscribeSceneChange(callback) -- int(function)
   .SubscribeReady(callback) -- int(function)
+  .SubscribeBattle(callback) -- int (function)
   .UnsubscribeEvent(int) -- void(int)
+```
+
+### Batttle
+
+```lua
+battle
+  .Manager -- class
+    .player1 -- Player
+    .player2 -- Player
+    .frameCount -- int
+    .matchState -- int
+  .PlayerInfo -- class
+    .character -- soku.Character
+    .teamId -- int
+    .paletteId -- int
+    .deckId -- int
+    .inputType -- int
+  .GameParams -- class
+    .stageId -- int
+    .musicId -- int
+    .player1 -- battle.PlayerInfo
+    .player2 -- battle.PlayerInfo
+  .ObjectBase -- class
+    .ptr -- int
+    .position -- Point
+    .speed -- Point
+    .gravity -- Point
+    .direction -- int
+    .actionId -- int
+    .sequenceId -- int
+    .poseId -- int
+    .poseFrame -- int
+    .currentFrame -- int
+    .opponent -- battle.Player
+    .hp -- int
+    .maxHp -- int
+    .groundHeight -- int
+
+    .createEffect(id, x, y, direction, layer) -- gui.Effect(int, number, number, int = 1, int = 1)
+    .setActionSequence(actionId, sequenceId) -- void(int, int)
+    .setAction(actionId) -- void(int)
+    .setSequence(sequenceId) -- void(int)
+    .setPose(id) -- void(int)
+    .advanceFrame() -- bool()
+    .resetForces() -- void()
+    .isOnGround() -- bool()
+  .Object -- class:ObjectBase
+    .lifetime -- int
+    .setTail(id, a, b, c, d) -- void(int, number, number, number, number)
+    .getCustomData() -- string()
+  .Player -- class:ObjectBase
+    .character -- int
+    .collisionType -- int
+    .collisionLimit -- int
+    .unknown4A6 -- int
+    .groundDashCount -- int
+    .airDashCount -- int
+
+    .createObject(id, x, y, direction, layer, customData) -- battle.Object(int, number, number, int = 1, int = 1, string = "")
+    .updateGroundMovement(x) -- bool(number)
+    .updateAirMovement(x, y) -- bool(number, number)
+    .addCardMeter(value) -- void(int)
+    .applyGroundMechanics() -- bool()
+    .applyAirMechanics() -- bool()
+    .playSFX(id) -- void(int)
+    .playSpellBackground(id, timer) -- 
+    .consumeSpirit(cost, delay) -- 
+    .consumeCard(index, costOverride, cardNameTimer) -- void(int, int = 0, int = 60)
+    .eventSkillUse() -- void()
+    .eventSpellUse() -- void()
+    .eventWeatherCycle() -- void()
+
+  .manager -- battle.Manager
+  .gameParams -- battle.GameParams
+  .activeWeather -- int
+  .activeWeather -- int
+  .replaceCharacter(charId, update, initAction, initialize) -- void(int, callback, callback, callback)
+  .replaceObjects(charId, update, initAction, initialize) -- void(int, callback, callback, callback)
+  .random(maxPlusOne) -- int(int)
 ```
 
 ### Gui
