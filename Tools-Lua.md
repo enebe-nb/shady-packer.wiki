@@ -123,7 +123,7 @@ soku -- namespace
   .UnsubscribeEvent(int) -- void(int)
 ```
 
-### Batttle
+### Battle
 
 ```lua
 battle
