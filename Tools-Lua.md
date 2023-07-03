@@ -196,7 +196,7 @@ battle
   .manager -- battle.Manager
   .gameParams -- battle.GameParams
   .activeWeather -- int
-  .activeWeather -- int
+  .displayedWeather -- int
   .replaceCharacter(charId, update, initAction, initialize) -- void(int, callback, callback, callback)
   .replaceObjects(charId, update, initAction, initialize) -- void(int, callback, callback, callback)
   .random(maxPlusOne) -- int(int)
